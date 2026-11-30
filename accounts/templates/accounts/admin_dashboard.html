@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Admin Platform Management Dashboard</h1>
+<p>Welcome, Administrator <strong>{{ user.full_name }}</strong>!</p>
+<hr>
+
+
+<h2>🏪 Vendor Profile Verification Queue</h2>
+{% if pending_vendors %}
+    <div class="table-wrap">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Store Name</th>
+                    <th>Owner (User)</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vendor in pending_vendors %}
+                    <tr>
+                        <td><strong>{{ vendor.store_name }}</strong></td>
+                        <td>{{ vendor.user.full_name }}</td>
+                        <td>{{ vendor.description|default:"No description provided." }}</td>
+                        <td>
+                            <a href="{% url 'approve_vendor' vendor.id %}">
+                                <button class="btn btn-success">
+                                    Approve Store
+                                </button>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="text-muted"><em>🎉 No pending storefront validation checks remaining in the queue!</em></p>
+{% endif %}
+
+<hr>
+
+<h2>📦 Product Catalog Verification Queue</h2>
+<p>Review and authorize newly uploaded vendor products before giving them a verified badge status signal:</p>
+
+<!-- To keep our prototype lightweight, the admin handles one-click product approvals here -->
+<div class="panel">
+    <h3>🛠️ Master Database Records Control Shortcut</h3>
+    <p>To view full item details and toggle verification badges for products instantly, visit the master console portal directly:</p>
+    <a href="/admin/products/product/" target="_blank">
+        <button class="btn btn-primary">
+            🎛️ Open Admin Products Database Queue Manager
+        </button>
+    </a>
+    <p class="text-small text-muted mt-1">(Simply click on any product row inside that console layout, check the <strong>"Is approved"</strong> box, and hit save! The item will instantly feature a green verification checkmark label across the entire website).</p>
+</div>
+
+<br>
+<a href="{% url 'logout' %}">Logout</a>
+{% endblock %}

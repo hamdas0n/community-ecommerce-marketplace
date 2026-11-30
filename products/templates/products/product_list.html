@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Browse Marketplace Items{% endblock %}
+
+{% block content %}
+<h2>Marketplace Product Catalog</h2>
+<p>Browse through items available for purchase across all vendor stores.</p>
+<hr>
+
+{% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+            <div class="product-card">
+                <div>
+                    {% if product.image %}
+                        <div class="product-image-wrap">
+                            <img src="{{ product.image.url }}" alt="{{ product.product_name }}">
+                        </div>
+                    {% else %}
+                        <div class="product-image-wrap product-image-placeholder">
+                            No Image Uploaded
+                        </div>
+                    {% endif %}
+
+                    <h3>
+                        {{ product.product_name }}
+                        {% if product.is_approved %}
+                            <span class="badge-verified">✅ Verified</span>
+                        {% endif %}
+                    </h3>
+                    <p class="price">₦{{ product.price }}</p>
+                    <p class="text-small">Shop: <strong>{{ product.vendor.vendor_profile.store_name }}</strong></p>
+                </div>
+
+                <a href="{% url 'product_detail' product.id %}" class="mt-1">
+                    <button class="btn btn-outline btn-block">View Product Details</button>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted"><em>No matching products were found in our marketplace registry.</em></p>
+{% endif %}
+{% endblock %}

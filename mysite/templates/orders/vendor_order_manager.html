@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Incoming Store Orders{% endblock %}
+{% block content %}
+<!--
+    NOTE FROM STYLING PASS: this file previously contained its own full
+    <html>/<head>/<style>/nav/footer, entirely separate from base.html,
+    with an empty content block inside it — meaning no order content
+    was ever actually rendered here. It has been consolidated to use the
+    shared base.html/style.css like every other page. The listing below
+    was added using only the context and URL contract already defined in
+    orders/views.py and orders/models.py (vendor_items, total_revenue,
+    vendor_update_order_status) -- no view/model logic was changed.
+-->
+<h2>Incoming Store Orders</h2>
+<p class="text-muted">Manage fulfillment status for items sold from your store.</p>
+<hr>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="flash-message">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="panel panel--accent">
+    <h3>Total Revenue: <span class="text-success">₦{{ total_revenue }}</span></h3>
+</div>
+
+{% if vendor_items %}
+    <div class="table-wrap mt-2">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Order Date</th>
+                    <th>Status</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in vendor_items %}
+                <tr>
+                    <td><strong>{{ item.product.product_name|default:"Deleted Product" }}</strong></td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₦{{ item.price }}</td>
+                    <td>{{ item.order.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        {% if item.order.status == 'delivered' or item.order.status == 'paid' %}
+                            <span class="badge badge-success">{{ item.order.status|upper }}</span>
+                        {% elif item.order.status == 'pending' %}
+                            <span class="badge badge-pending">{{ item.order.status|upper }}</span>
+                        {% else %}
+                            <span class="badge badge-danger">{{ item.order.status|upper }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{% url 'vendor_update_order_status' item.id %}" class="flex-gap" style="align-items: center; flex-wrap: nowrap;">
+                            {% csrf_token %}
+                            <select name="order_status">
+                                <option value="pending" {% if item.order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="paid" {% if item.order.status == 'paid' %}selected{% endif %}>Paid</option>
+                                <option value="shipped" {% if item.order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                                <option value="delivered" {% if item.order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="cancelled" {% if item.order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="text-muted mt-2"><em>No orders have been placed for your products yet.</em></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Purchase Billing & Delivery Checkout</h2>
+<hr>
+
+<div class="checkout-layout">
+    <div class="checkout-main card">
+        <h3>Complete Transaction Placement</h3>
+        <form method="POST">
+            {% csrf_token %}
+            <p>
+                <label>1. Destination Shipping Address:</label>
+                <textarea name="shipping_address" placeholder="Input your physical delivery destination details... " required></textarea>
+            </p>
+
+            <p>
+                <label>2. Select Payment Method Alternative:</label>
+                <select name="payment_method" required>
+                    <option value="card">Credit / Debit Transaction Card (Instant processing)</option>
+                    <option value="paypal">PayPal Gateway Wallet</option>
+                    <option value="bank_transfer">Direct Offline Bank Wire Transfer</option>
+                </select>
+            </p>
+            <hr>
+            <button type="submit" class="btn btn-success btn-block">
+                Confirm & Authorize Absolute Purchase Order Payment
+            </button>
+        </form>
+    </div>
+
+    <div class="checkout-summary panel">
+        <h3>Review Order Checkout Rows</h3>
+        <ul>
+            {% for item in items %}
+                <li>{{ item.product.product_name }} (x{{ item.quantity }}) — ₦{{ item.product.price }}</li>
+            {% endfor %}
+        </ul>
+        <hr>
+        <h4>Aggregate Cost Calculation Summary: ₦{{ total_price }}</h4>
+    </div>
+</div>
+{% endblock %}

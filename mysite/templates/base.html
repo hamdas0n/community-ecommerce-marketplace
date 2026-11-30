@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}E-commerce Marketplace{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- Global Website Navigation Bar -->
+    <nav class="navbar">
+        <a href="{% url 'product_list' %}" class="navbar-brand">Marketplace Home</a>
+        <a href="{% url 'view_cart' %}" class="navbar-link navbar-link--accent">My Shopping Cart</a>
+
+        <!-- Search Keyword Entry Form -->
+        <form action="{% url 'product_list' %}" method="GET" class="navbar-search">
+            <input type="text" name="search" placeholder="Search for a product..." value="{{ request.GET.search }}">
+            <button type="submit">Search</button>
+        </form>
+
+        <!-- Dynamic Category Dropdown Form -->
+        <form action="{% url 'product_list' %}" method="GET" class="navbar-category">
+            <select name="category_filter" onchange="this.form.submit()">
+                <option value=""> All Categories</option>
+                {% for cat in global_categories %}
+                    <option value="{{ cat.id }}" {% if request.GET.category_filter == cat.id|stringformat:"i" %}selected{% endif %}>
+                        {{ cat.category_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <span class="navbar-spacer"></span>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'customer_dashboard' %}" class="navbar-link">Customer View</a>
+            {% if user.role == 'vendor' %}
+                <a href="{% url 'vendor_dashboard' %}" class="navbar-link navbar-link--accent">Vendor Dashboard</a>
+            {% endif %}
+            {% if user.is_superuser or user.role == 'admin' %}
+                <a href="{% url 'admin_dashboard' %}" class="navbar-link navbar-link--danger">Admin Control</a>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="navbar-link">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="navbar-link"> Dashboard</a>
+            <a href="{% url 'login' %}" class="navbar-link">Login</a>
+            <a href="{% url 'register' %}" class="navbar-link">Register</a>
+        {% endif %}
+    </nav>
+
+    <!-- Content Block -->
+    <div class="page-wrap">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <footer class="site-footer">
+        <p>Marketplace &mdash; connecting vendors and customers.</p>
+    </footer>
+
+</body>
+</html>

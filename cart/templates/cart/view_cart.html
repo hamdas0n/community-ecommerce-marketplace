@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>🛒 Your Shopping Cart Basket</h2>
+<hr>
+
+{% if messages %}
+    {% for message in messages %}<p class="flash-message">{{ message }}</p>{% endfor %}
+{% endif %}
+
+{% if items %}
+    <div class="table-wrap">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Vendor Store</th>
+                    <th>Unit Price</th>
+                    <th>Quantity ordered</th>
+                    <th>Total Sub-Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><strong>{{ item.product.product_name }}</strong></td>
+                    <td>{{ item.product.vendor.vendor_profile.store_name }}</td>
+                    <td>₦{{ item.product.price }}</td>
+                    <td>{{ item.quantity }} units</td>
+                    <td>₦{{ item.quantity }}</td>
+                    <td>
+                        <a href="{% url 'remove_from_cart' item.id %}" class="link-danger">Remove</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel text-right">
+        <h3>Grand Order Summary: <span class="text-success">₦{{ total_price }}</span></h3>
+        <a href="{% url 'checkout' %}">
+            <button class="btn btn-primary mt-1">
+                Proceed to Delivery Checkout →
+            </button>
+        </a>
+    </div>
+{% else %}
+    <p class="text-muted"><em>Your marketplace shopping basket is completely empty right now.</em></p>
+    <a href="{% url 'product_list' %}">Browse active inventory items here</a>
+{% endif %}
+{% endblock %}

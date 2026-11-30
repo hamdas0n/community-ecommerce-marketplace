@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>📋 Your Marketplace Purchase Order History</h2>
+<p>Track delivery states and point-of-sale invoice allocations for your accounts:</p>
+<hr>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="flash-message">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if orders %}
+    {% for order in orders %}
+        <div class="order-card">
+            <div class="order-card-header">
+                <h4>Receipt ID: #{{ order.id }} | Date: {{ order.created_at|date:"M d, Y" }}</h4>
+
+                <!-- Refactored conditional system injects the dynamic Pay button safely without VS Code tool warnings -->
+                {% if order.status == 'delivered' or order.status == 'paid' %}
+                    <span class="badge badge-success">
+                        Status: {{ order.status|upper }}
+                    </span>
+                {% elif order.status == 'pending' %}
+                    <div class="flex-gap" style="align-items: center;">
+                        <a href="{% url 'pay_pending_order' order.id %}">
+                            <button class="btn btn-primary">
+                                Pay For Product Now
+                            </button>
+                        </a>
+                        <span class="badge badge-pending">
+                            Status: {{ order.status|upper }}
+                        </span>
+                    </div>
+                {% else %}
+                    <span class="badge badge-danger">
+                        Status: {{ order.status|upper }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <p><strong>Fulfillment Shipping Destination:</strong> {{ order.shipping_address }}</p>
+            <h5>Items Checked Out:</h5>
+            <ul>
+                {% for item in order.items.all %}
+                    <li><strong>{{ item.product.product_name }}</strong> (x{{ item.quantity }}) — ₦{{ item.price }}</li>
+                {% endfor %}
+            </ul>
+            <h4 class="text-right text-success" style="margin: 0;">Total Invoice Payment Amount: ₦{{ order.total_amount }}</h4>
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="text-muted"><em>You have not completed any transaction checkout operations yet.</em></p>
+{% endif %}
+<br>
+<a href="{% url 'customer_dashboard' %}">← Return to Dashboard Account</a>
+{% endblock %}

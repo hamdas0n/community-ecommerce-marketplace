@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h2>Register an Account</h2>
+
+    <!-- Show general form-wide validation errors (like mismatched passwords) -->
+    {% if form.non_field_errors %}
+        <div class="form-error-box">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Loop through fields to show explicit errors right next to them -->
+        {% for field in form %}
+            <p>
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}
+                    <span class="field-error">{{ field.errors }}</span>
+                {% endif %}
+            </p>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+    </form>
+    <p class="helper-text">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+</div>
+{% endblock %}

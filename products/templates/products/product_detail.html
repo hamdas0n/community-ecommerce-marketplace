@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.product_name }} - Details{% endblock %}
+
+{% block content %}
+<a href="{% url 'product_list' %}">← Back to Catalog Overview</a>
+<br><br>
+
+<div class="card" style="display: flex; gap: 40px;">
+
+    <!-- Left Column: Product Image Gallery -->
+    <div style="flex: 1; max-width: 400px;">
+        <div class="product-image-wrap" style="height: 350px;">
+            {% if product.image %}
+                <img id="mainDisplay" src="{{ product.image.url }}" alt="{{ product.product_name }}">
+            {% else %}
+                <div class="product-image-placeholder">No Image Uploaded</div>
+            {% endif %}
+        </div>
+
+        <h5>Product Gallery (Click to switch images):</h5>
+        <div class="flex-gap">
+            {% if product.image %}
+                <div style="width: 70px; height: 70px; border: 2px solid var(--color-secondary); border-radius: 4px; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="switchMainImage('{{ product.image.url }}', this)">
+                    <img src="{{ product.image.url }}" style="max-width: 100%; max-height: 100%; object-fit: cover;">
+                </div>
+            {% endif %}
+
+            {% for extra_img in product.images.all %}
+                <div style="width: 70px; height: 70px; border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="switchMainImage('{{ extra_img.image.url }}', this)">
+                    <img src="{{ extra_img.image.url }}" style="max-width: 100%; max-height: 100%; object-fit: cover;">
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Right Column: Product Core Specifications -->
+    <div style="flex: 1.5; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h1 style="margin-top: 0;">
+                {{ product.product_name }}
+                {% if product.is_approved %}
+                    <span class="badge-verified" style="font-size: 14px; margin-left: 10px;">✅ Verified Store Product</span>
+                {% endif %}
+            </h1>
+            <h2 class="price" style="font-size: 26px;">₦{{ product.price }}</h2>
+            <p><strong>Category:</strong> {{ product.category.category_name }}</p>
+            <p><strong>Sold by:</strong> {{ product.vendor.vendor_profile.store_name }}</p>
+            <p><strong>Available Stock:</strong> {{ product.stock_quantity }} units left</p>
+            <hr>
+            <h3>Product Description:</h3>
+            <p style="line-height: 1.6;">{{ product.description|default:"No written summary document uploaded for this product." }}</p>
+        </div>
+
+        <div class="flex-gap mt-2">
+            <a href="{% url 'add_to_cart' product.id %}">
+                <button class="btn btn-primary">
+                     Add Product to Cart
+                </button>
+            </a>
+            <a href="{% url 'direct_checkout' product.id %}">
+                <button class="btn btn-accent">
+                    Buy & Order Directly
+                </button>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchMainImage(imageUrl, thumbnailWrapper) {
+    document.getElementById('mainDisplay').src = imageUrl;
+    var wrappers = thumbnailWrapper.parentElement.children;
+    for (var i = 0; i < wrappers.length; i++) {
+        wrappers[i].style.border = "1px solid #ccc";
+    }
+    thumbnailWrapper.style.border = "2px solid #0843A6";
+}
+</script>
+{% endblock %}

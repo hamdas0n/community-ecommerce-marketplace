@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Customer Dashboard{% endblock %}
+{% block content %}
+<h1>Customer Dashboard</h1>
+<p>Welcome back, <strong>{{ user.full_name }}</strong>!</p>
+<p class="text-muted">Account Type: Standard Customer</p>
+
+<div class="panel panel--secondary">
+    <h3>🧭 Universal Quick-Navigation Links</h3>
+    <div class="flex-gap mt-1">
+        <a href="{% url 'product_list' %}"><button class="btn btn-outline">🏠 Back to Marketplace Home</button></a>
+        <a href="{% url 'view_cart' %}"><button class="btn btn-primary">🛒 View My Cart</button></a>
+
+        {% if user.role == 'vendor' %}
+            <a href="{% url 'vendor_dashboard' %}"><button class="btn btn-accent">💼 Switch to Vendor Dashboard</button></a>
+        {% endif %}
+        <a href="{% url 'customer_order_history' %}"><button class="btn btn-success">📋 View My Order History</button></a>
+    </div>
+</div>
+
+<hr>
+
+<h3>Seller Shortcut</h3>
+{% if user.role == 'vendor' %}
+    <p>You have an active seller profile for <strong>{{ user.vendor_profile.store_name }}</strong>.</p>
+{% else %}
+    <p>Want to sell products?</p>
+    <a href="{% url 'become_vendor' %}"><button class="btn btn-accent">Become a Vendor</button></a>
+{% endif %}
+
+<hr>
+
+<h2>🔥 Featured Marketplace Products for You</h2>
+<p>Check out the latest items uploaded across all vendor stores:</p>
+
+{% if featured_products %}
+    <div class="product-grid">
+        {% for product in featured_products %}
+            <div class="product-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <!-- Integrated Local Image Container Box — Matches your clean typography layout -->
+                    <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 8px; margin-bottom: 12px; background-color: #f8fafc; border: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: center;">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.product_name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                        {% else %}
+                            <span class="text-muted" style="font-size: 12px; font-style: italic;">No Image Uploaded</span>
+                        {% endif %}
+                    </div>
+
+                    <h3>
+                        {{ product.product_name }}
+                        {% if product.is_approved %}
+                            <span style="color: #28a745; font-size: 15px;" title="Verified Store Product">✅</span>
+                        {% endif %}
+                    </h3>
+                    <p class="price">₦{{ product.price }}</p>
+                    <p class="text-small">Shop: <strong>{{ product.vendor.vendor_profile.store_name }}</strong></p>
+                    <p class="text-small text-muted">Stock: {{ product.stock_quantity }} left</p>
+                </div>
+                
+                <a href="{% url 'product_detail' product.id %}">
+                    <button class="btn btn-outline btn-block mt-1">View Details</button>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted"><em>No products are currently available in the marketplace catalog.</em></p>
+{% endif %}
+
+<br>
+<hr>
+<a href="{% url 'logout' %}">Logout</a>
+{% endblock %}
